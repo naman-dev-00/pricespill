@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to check if your wholesale prices are public</title>
+<meta name="description" content="Six checks you can do in ten minutes with nothing but a browser.">
+<link rel="canonical" href="https://naman-dev-00.github.io/pricespill/check-wholesale-prices.html">
+<meta property="og:title" content="How to check if your wholesale prices are public">
+<meta property="og:description" content="Six checks you can do in ten minutes with nothing but a browser.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="article.css">
+<script src="status.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to check if your wholesale prices are public", "description": "Six checks you can do in ten minutes with nothing but a browser.", "datePublished": "2026-12-24", "author": {"@type": "Organization", "name": "Pricespill"}, "mainEntityOfPage": "https://naman-dev-00.github.io/pricespill/check-wholesale-prices.html"}</script>
+</head>
+<body>
+<header>
+<nav><a class="logo" href="index.html"><img src="icon.png" width="38" height="38" alt="">Pricespill</a><a href="index.html#guides">Guides</a><a href="index.html#price">Price</a></nav>
+<h1>How to check if your wholesale prices are public</h1>
+<p>Six checks you can do in ten minutes with nothing but a browser.</p>
+</header>
+<main>
+<div class="sum"><p><strong>Before you start:</strong> write down one product's normal price and its wholesale price, for example 25 and 18.50. Then open a private browser window and stay logged out. If you find the wholesale number anywhere below, visitors can find it too.</p></div>
+<p>If you hide all prices from guests, look for the normal price as well.</p>
+
+<h2>1. Look at the page</h2>
+<p>Open the product, a category page and the shop page. Also use your store's search box, because its suggestions sometimes show prices that the product page doesn't.</p>
+
+<h2>2. Search the page source</h2>
+<p>Right-click the product page and choose <strong>View page source</strong>. Press Ctrl+F (Cmd+F on a Mac) and search for the wholesale price without a currency sign.</p>
+<p>Try it written in different ways. $18.50 may appear as <code>18.5</code>, <code>18.50</code> or <code>1850</code>, because some parts of WooCommerce store prices in cents.</p>
+
+<h2>3. Check the search-engine data</h2>
+<p>In the same page source, search for <code>"offers"</code>. The price beside it is the one that Google reads. If it's a price you meant to hide, see <a href="hidden-prices-in-google.html">why hidden prices still show in Google</a>.</p>
+
+<h2>4. Check products with sizes or colors</h2>
+<p>Open a product with options and search its source for <code>display_price</code>. WooCommerce often lists every option's price there, before anyone has chosen a size.</p>
+
+<h2>5. Open the Store API</h2>
+<p>WooCommerce has a public address that its cart and checkout blocks use. Put your own store's name in this address and open it while logged out:</p>
+<pre><code>https://yourstore.com/wp-json/wc/store/v1/products?slug=your-product</code></pre>
+<p>The last part is the end of your product's web address. Look for <code>prices</code>:</p>
+<pre><code>"prices": {
+  "price": <mark>"1850"</mark>,
+  "currency_code": "USD",
+  "currency_minor_unit": 2
+}</code></pre>
+<p>Here <code>1850</code> with a minor unit of 2 means $18.50. <strong>Don't block the whole API to fix a leak</strong>, because the cart and checkout blocks need it. Ask your plugin's maker whether it hides prices there.</p>
+
+<h2>6. Test your cache</h2>
+<p>This one is easy to miss. If your cache is set up badly, a guest can be given a page that was made for a wholesale customer.</p>
+<p>Testing it carelessly can cause the leak, so use the safe steps in <a href="cache-shows-wholesale-prices.html">why your cache can show wholesale prices to guests</a>.</p>
+
+<h2>What to do if you find a price</h2>
+<div class="scroll"><table><thead><tr><th>Where you found it</th><th>Start here</th></tr></thead><tbody>
+<tr><td>On the page</td><td>Your wholesale plugin's settings for guests</td></tr>
+<tr><td>Search-engine data or social tags</td><td>Your price-hiding plugin and your SEO plugin</td></tr>
+<tr><td>Product options</td><td>Ask your price-hiding plugin's maker about "available variations"</td></tr>
+<tr><td>Store API</td><td>Ask your price-hiding plugin's maker about the "Store API"</td></tr>
+<tr><td>Only sometimes, or only for some visitors</td><td>Your page cache or CDN</td></tr>
+</tbody></table></div>
+<p>After each fix, clear your cache and check again. Repeat this after you change your theme, wholesale plugin or cache, because any of them can bring a leak back.</p>
+<p>These checks don't cover product feeds, emails, PDF price lists or copies that search engines have already saved. Check those separately.</p>
+
+<div class="end">
+<h2 style="margin-top:0">Check every product at once</h2>
+<p>We make Pricespill, a free plugin that does most of these checks for you, product by product, and tells you where each price leaks. <span class="live"><a href="https://wordpress.org/plugins/pricespill-price-leak-checker-for-woocommerce/">Get it from WordPress.org</a>.</span><span class="soon">It's waiting for review at WordPress.org and will be free when it's approved.</span></p>
+<h3>More guides</h3><ul><li><a href="hidden-prices-in-google.html">Why your hidden WooCommerce prices still show in Google</a></li><li><a href="cache-shows-wholesale-prices.html">Why your cache can show wholesale prices to guests</a></li></ul>
+<p class="small">Written 24 December 2026. Tested with WooCommerce 11.4 and WordPress 7.2. Your theme and plugins may behave differently.</p>
+</div></main>
+<footer><p>Pricespill is an independent project. It is not made or endorsed by WordPress, WooCommerce, Automattic, Google or Freemius.</p></footer>
+</body>
+</html>

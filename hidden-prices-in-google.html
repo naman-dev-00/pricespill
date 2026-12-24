@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why your hidden WooCommerce prices still show in Google</title>
+<meta name="description" content="Hiding a price on the page leaves copies in the code that Google reads. Here is where they are and how to remove them.">
+<link rel="canonical" href="https://naman-dev-00.github.io/pricespill/hidden-prices-in-google.html">
+<meta property="og:title" content="Why your hidden WooCommerce prices still show in Google">
+<meta property="og:description" content="Hiding a price on the page leaves copies in the code that Google reads. Here is where they are and how to remove them.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="article.css">
+<script src="status.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Why your hidden WooCommerce prices still show in Google", "description": "Hiding a price on the page leaves copies in the code that Google reads. Here is where they are and how to remove them.", "datePublished": "2026-12-24", "author": {"@type": "Organization", "name": "Pricespill"}, "mainEntityOfPage": "https://naman-dev-00.github.io/pricespill/hidden-prices-in-google.html"}</script>
+</head>
+<body>
+<header>
+<nav><a class="logo" href="index.html"><img src="icon.png" width="38" height="38" alt="">Pricespill</a><a href="index.html#guides">Guides</a><a href="index.html#price">Price</a></nav>
+<h1>Why your hidden WooCommerce prices still show in Google</h1>
+<p>Hiding a price on the page leaves copies in the code that Google reads. Here is where they are and how to remove them.</p>
+</header>
+<main>
+<div class="sum"><p><strong>Short answer:</strong> many "hide price" options only remove the price that people see. The same price is often still in the page's hidden code, and that's what Google reads. You need to remove it there too, then ask Google to visit the page again.</p></div>
+
+<h2>Where the price is still hiding</h2>
+<p>We tested this on a store with WooCommerce 11.4 and WordPress 7.2. We replaced the price of a $30 mug with a "Log in" link, using WooCommerce's normal price filter. The page looked right, but a visitor could still read <strong>30.00</strong> in several places:</p>
+<ul>
+<li><strong>Search-engine data.</strong> WooCommerce adds a block called JSON-LD to each product page. It tells Google the name, price and stock status.</li>
+<li><strong>Social sharing tags.</strong> Tags such as <code>product:price:amount</code> are there for Facebook and similar sites.</li>
+<li><strong>Block data.</strong> Themes built with blocks put product details, including the price, in the page source.</li>
+<li><strong>The Store API.</strong> A public address that returns product data, prices included.</li>
+</ul>
+<p>This is what the search-engine data looked like:</p>
+<pre><code>"@type": "Offer",
+"price": <mark>"30.00"</mark>,
+"priceCurrency": "USD"</code></pre>
+<p>Google can use this data to <a href="https://developers.google.com/search/docs/appearance/structured-data/product-snippet">show the price in search results</a>, even though nobody can see it on your page.</p>
+
+<h2>Find out if it affects you</h2>
+<ol>
+<li>Open one of your products in a private browser window, so that you're logged out.</li>
+<li>Right-click the page and choose <strong>View page source</strong>.</li>
+<li>Press Ctrl+F (Cmd+F on a Mac) and search for the price without its currency sign, such as <code>30.00</code>.</li>
+<li>Search again for <code>"offers"</code>. That's the part that Google reads.</li>
+</ol>
+<p>For the places that this doesn't cover, see <a href="check-wholesale-prices.html">how to check if your wholesale prices are public</a>.</p>
+
+<h2>Remove the price</h2>
+<h3>1. Look for a setting first</h3>
+<p>Search the settings of your price-hiding plugin and your SEO plugin for "schema" or "structured data". Some price-hiding plugins already cover this. If yours doesn't, ask its maker: "Does your plugin remove prices from JSON-LD, Open Graph tags and the Store API for guests?"</p>
+<h3>2. Or remove it with code</h3>
+<p>This removes the price from WooCommerce's own search-engine data for anyone who isn't logged in. We tested it on the store above. Add it with a code snippets plugin or in a child theme, and try it on a staging site first.</p>
+<pre><code>add_filter( 'woocommerce_structured_data_product', function ( $data ) {
+	if ( ! is_user_logged_in() ) {
+		unset( $data['offers'] );
+	}
+	return $data;
+} );</code></pre>
+<p><strong>What it doesn't do:</strong> it leaves the social tags, block data and Store API alone, and it doesn't change data added by an SEO plugin. If you use an SEO plugin, check the page source again afterwards.</p>
+<p>Google asks for at least one of an offer, a review or a rating in product data. Without a price, a product that has no reviews may show an error in Search Console and lose its extra details in search results. If the price must stay private, that's the trade-off.</p>
+<h3>3. Clear your cache</h3>
+<p>Clear your page cache, and your CDN if you have one. Otherwise visitors and Google may keep getting the old page.</p>
+
+<h2>Get Google to update</h2>
+<ol>
+<li>Open <a href="https://search.google.com/search-console">Google Search Console</a> and paste the product's address into the box at the top.</li>
+<li>Choose <strong>Test live URL</strong> and check that the price is gone from the code that Google sees.</li>
+<li>Choose <strong>Request indexing</strong>.</li>
+</ol>
+<p>Google says a new visit <a href="https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl">can take from a few days to a few weeks</a>, and asking more than once doesn't make it faster. Other sites may also have saved the old price, and you can't always remove those copies.</p>
+
+<div class="end">
+<h2 style="margin-top:0">Check every product at once</h2>
+<p>We make Pricespill, a free plugin that does most of these checks for you, product by product, and tells you where each price leaks. <span class="live"><a href="https://wordpress.org/plugins/pricespill-price-leak-checker-for-woocommerce/">Get it from WordPress.org</a>.</span><span class="soon">It's waiting for review at WordPress.org and will be free when it's approved.</span></p>
+<h3>More guides</h3><ul><li><a href="check-wholesale-prices.html">How to check if your wholesale prices are public</a></li><li><a href="cache-shows-wholesale-prices.html">Why your cache can show wholesale prices to guests</a></li></ul>
+<p class="small">Written 24 December 2026. Tested with WooCommerce 11.4 and WordPress 7.2. Your theme and plugins may behave differently.</p>
+</div></main>
+<footer><p>Pricespill is an independent project. It is not made or endorsed by WordPress, WooCommerce, Automattic, Google or Freemius.</p></footer>
+</body>
+</html>

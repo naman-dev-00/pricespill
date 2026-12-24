@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why your cache can show wholesale prices to guests</title>
+<meta name="description" content="A page cache can save a wholesale customer&#x27;s page and give it to everyone. How to test for it safely, and how to stop it.">
+<link rel="canonical" href="https://naman-dev-00.github.io/pricespill/cache-shows-wholesale-prices.html">
+<meta property="og:title" content="Why your cache can show wholesale prices to guests">
+<meta property="og:description" content="A page cache can save a wholesale customer&#x27;s page and give it to everyone. How to test for it safely, and how to stop it.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="article.css">
+<script src="status.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Why your cache can show wholesale prices to guests", "description": "A page cache can save a wholesale customer's page and give it to everyone. How to test for it safely, and how to stop it.", "datePublished": "2026-12-24", "author": {"@type": "Organization", "name": "Pricespill"}, "mainEntityOfPage": "https://naman-dev-00.github.io/pricespill/cache-shows-wholesale-prices.html"}</script>
+</head>
+<body>
+<header>
+<nav><a class="logo" href="index.html"><img src="icon.png" width="38" height="38" alt="">Pricespill</a><a href="index.html#guides">Guides</a><a href="index.html#price">Price</a></nav>
+<h1>Why your cache can show wholesale prices to guests</h1>
+<p>A page cache can save a wholesale customer&#x27;s page and give it to everyone. How to test for it safely, and how to stop it.</p>
+</header>
+<main>
+<div class="sum"><p><strong>Short answer:</strong> a page cache saves a finished page and gives it to the next visitor. If it saves a page made for a wholesale customer, guests can get wholesale prices. Pages for logged-in customers should never go into the shared cache.</p></div>
+
+<h2>How it happens</h2>
+<ol>
+<li>The cache for a product page is empty, perhaps because you just cleared it.</li>
+<li>A wholesale customer logs in and opens the product. WooCommerce makes a page with their $18.50 price.</li>
+<li>The cache saves that page without noticing that the visitor was logged in.</li>
+<li>A guest opens the same address and gets the saved page, with $18.50 on it.</li>
+</ol>
+<p>It can also happen the other way round: a guest's page is saved first, and your wholesale customers see normal prices after they log in. That's annoying, but it's also a warning that logged-in customers are getting shared pages.</p>
+<p>Your wholesale plugin usually can't fix this. When a saved page is used, the plugin may not even run.</p>
+
+<h2>Signs that you have this problem</h2>
+<ul>
+<li>A guest sees a wholesale price, but it disappears after you clear the cache.</li>
+<li>Wholesale customers have to refresh the page to see their prices.</li>
+<li>A guest sees someone else's name, or a "Log out" link.</li>
+</ul>
+
+<h2>Test it safely</h2>
+<p>If you test with a normal product address, you could save the wrong page for real visitors. Add a made-up ending to the address instead, so that only your test page is affected.</p>
+<ol>
+<li>Log in as a wholesale customer. Use a test account and not your administrator account, because many caches treat administrators differently.</li>
+<li>Open a product with an ending that nobody else will use:
+<pre><code>https://yourstore.com/product/mug/?cachetest=4817</code></pre></li>
+<li>Check that you see the wholesale price, then load the page once more.</li>
+<li>Copy the whole address, open a private window and paste it.</li>
+</ol>
+<p><strong>If the private window shows the wholesale price, your cache is leaking.</strong> If it shows the normal price, that's a good sign, but it isn't proof. Some caches skip addresses that have a <code>?</code> in them, so also read your cache's settings.</p>
+
+<h2>Stop it</h2>
+<h3>In your cache plugin</h3>
+<p>Look for a setting about <strong>logged-in users</strong> and choose not to cache pages for them. WooCommerce gives the same advice for wrong wholesale prices: <a href="https://woocommerce.com/document/wholesale-prices-tiered-pricing/">turn off page caching for logged-in users</a>, or use a separate cache for each user if your plugin has that option.</p>
+<h3>At your host</h3>
+<p>Many hosts have their own page cache, and you may not see it in WordPress. Ask support: "Do you skip the page cache when a visitor has a <code>wordpress_logged_in</code> cookie?" The answer should be yes.</p>
+<h3>At your CDN</h3>
+<p>Take care with "cache everything" rules in services such as Cloudflare. A CDN doesn't know who is logged in unless you tell it to check for the login cookie. If you can't add that rule, don't cache your store's pages there. Images and other files are fine.</p>
+<h3>Then clear everything</h3>
+<p>Clear the plugin's cache, your host's cache and the CDN. A leaked page can stay in any of them after you fix the settings. Then run the test again with a different number.</p>
+
+<h2>Keep it fixed</h2>
+<p>Test again when you change your cache plugin, host or CDN, or when a wholesale customer says that their prices look wrong. For the other places where prices leak, see <a href="check-wholesale-prices.html">how to check if your wholesale prices are public</a>.</p>
+
+<div class="end">
+<h2 style="margin-top:0">Check every product at once</h2>
+<p>We make Pricespill, a free plugin that does most of these checks for you, product by product, and tells you where each price leaks. <span class="live"><a href="https://wordpress.org/plugins/pricespill-price-leak-checker-for-woocommerce/">Get it from WordPress.org</a>.</span><span class="soon">It's waiting for review at WordPress.org and will be free when it's approved.</span></p>
+<h3>More guides</h3><ul><li><a href="hidden-prices-in-google.html">Why your hidden WooCommerce prices still show in Google</a></li><li><a href="check-wholesale-prices.html">How to check if your wholesale prices are public</a></li></ul>
+<p class="small">Written 24 December 2026. Tested with WooCommerce 11.4 and WordPress 7.2. Your theme and plugins may behave differently.</p>
+</div></main>
+<footer><p>Pricespill is an independent project. It is not made or endorsed by WordPress, WooCommerce, Automattic, Google or Freemius.</p></footer>
+</body>
+</html>
